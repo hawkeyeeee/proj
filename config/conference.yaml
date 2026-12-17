@@ -1,0 +1,34 @@
+# Настройки конференции (черновик, расширяется по мере появления функций).
+conference:
+  name: ""
+  description: ""
+  dates:
+    start:
+    end:
+  location: ""
+
+registration:
+  enabled: false
+  deadline:
+  fields: []
+
+submissions:
+  enabled: false
+  deadline:
+  types: []
+
+documents:
+  types: []
+
+program:
+  sections: []
+  formats: []
+
+communications:
+  email:
+    enabled: false
+  messenger:
+    enabled: false
+
+publication:
+  enabled: false

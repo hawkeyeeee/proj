@@ -1,0 +1,12 @@
+Subject: Тезисы «$submission_title»: $new_status
+
+Здравствуйте, $full_name!
+
+Статус ваших тезисов «$submission_title» на конференции «$conference_name» изменён.
+Было: $old_status
+Стало: $new_status
+
+Комментарий организаторов: $comment
+
+Контакты организаторов:
+$contact_info

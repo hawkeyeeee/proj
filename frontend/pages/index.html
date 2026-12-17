@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Научная конференция — Портал</title>
+  <link rel="stylesheet" href="/static/styles/main.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<header>
+  <strong>ConfPortal · ID конференции:
+    <input type="number" id="confId" value="1" min="1" style="width: 65px; padding: 4px; margin: 0 0 0 6px;" />
+  </strong>
+  <nav>
+    <button class="active" onclick="showTab('public', this)">О конференции и программа</button>
+    <button onclick="showTab('register', this)">Регистрация участника</button>
+    <button onclick="showTab('cabinet', this)">Кабинет секретаря / ПК</button>
+    <button onclick="showTab('automation', this)">Журнал писем</button>
+  </nav>
+</header>
+
+<div class="container">
+  <!-- 1. ПУБЛИЧНАЯ СТРАНИЦА -->
+  <section id="tab-public" class="card">
+    <h2>Международная научная конференция</h2>
+    <p style="color: var(--muted)">Сроки подачи тезисов: до 15 ноября • Формат: очный и онлайн</p>
+    <h3>Опубликованная программа</h3>
+    <table>
+      <thead><tr><th>Время</th><th>Секция</th><th>Докладчик</th><th>Тема</th></tr></thead>
+      <tbody>
+        <tr><td>10:00</td><td>AI & Data</td><td>Иванов А.С.</td><td>Архитектура распределённых систем</td></tr>
+        <tr><td>11:30</td><td>Инженерия</td><td>Петрова М.В.</td><td>Автоматизация научных расчётов</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 2. ПУБЛИЧНАЯ РЕГИСТРАЦИЯ (POST /participants/register) -->
+  <section id="tab-register" class="card hidden">
+    <h2>Регистрация участника конференции</h2>
+    <form id="regForm" onsubmit="submitRegistration(event)">
+      <div class="grid">
+        <div><label>ФИО *<input type="text" id="fullName" required minlength="2" placeholder="Смирнов Алексей Игоревич" /></label></div>
+        <div><label>Email *<input type="email" id="email" required placeholder="user@university.ru" /></label></div>
+        <div><label>Организация *<input type="text" id="organization" required minlength="2" placeholder="ПГНИУ / МГУ" /></label></div>
+        <div><label>Должность<input type="text" id="position" placeholder="Доцент / Аспирант" /></label></div>
+        <div><label>Город<input type="text" id="city" placeholder="Пермь" /></label></div>
+        <div><label>Тип участия *
+          <select id="participationType">
+            <option value="speaker">Докладчик (speaker)</option>
+            <option value="listener">Слушатель (listener)</option>
+          </select>
+        </label></div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+          <input type="checkbox" id="consent" required style="width: auto; margin: 0;" />
+          Согласен на обработку персональных данных *
+        </label>
+      </div>
+
+      <button type="submit" class="primary" style="margin-top: 16px;">Зарегистрироваться</button>
+      <p id="regMessage" style="margin-top: 12px; font-size: 14px;"></p>
+    </form>
+  </section>
+
+  <!-- 3. КАБИНЕТ ОРГАНИЗАТОРА (GET /participants + смена статуса + XLSX) -->
+  <section id="tab-cabinet" class="card hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <h2>Участники конференции</h2>
+      <div style="display: flex; gap: 8px;">
+        <button class="primary" onclick="loadParticipants()">Обновить из БД</button>
+        <button class="primary" style="background: #059669;" onclick="exportXLSX()">Выгрузить в XLSX</button>
+      </div>
+    </div>
+
+    <div style="margin-top: 12px; padding: 12px; background: #f9fafb; border-radius: 6px;">
+      <label style="font-size: 13px; color: var(--muted);">
+        Bearer Token (из Keycloak для роли SECRETARY / PROGRAM_COMMITTEE):
+        <input type="password" id="authToken" placeholder="Вставьте access_token для доступа к закрытым роутам" />
+      </label>
+    </div>
+
+    <p id="cabMessage" style="color: #dc2626; font-size: 14px;"></p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>ФИО</th>
+          <th>Email</th>
+          <th>Тип</th>
+          <th>Статус</th>
+          <th>Действие (смена статуса)</th>
+        </tr>
+      </thead>
+      <tbody id="appsBody"></tbody>
+    </table>
+  </section>
+
+  <!-- 4. ЖУРНАЛ АВТОМАТИЗАЦИИ (GET /automation/logs + повтор отправки) -->
+  <section id="tab-automation" class="card hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <h2>Журнал автоматических писем</h2>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <select id="logStatus" onchange="loadAutomationLogs()" style="width: auto; margin: 0;">
+          <option value="">Все статусы</option>
+          <option value="sent">sent (отправлено)</option>
+          <option value="failed">failed (ошибка)</option>
+          <option value="processing">processing (в работе)</option>
+        </select>
+        <button class="primary" onclick="loadAutomationLogs()">Обновить</button>
+        <a href="http://localhost:8025" target="_blank" rel="noopener">Открыть Mailpit</a>
+      </div>
+    </div>
+    <p style="font-size: 13px; color: var(--muted);">
+      Доступно ролям «ответственный за коммуникации», «секретарь» и владельцу. Токен берётся из вкладки «Кабинет».
+      Повтор отправки доступен ответственному за коммуникации и владельцу.
+    </p>
+    <p id="logMessage" style="color: #dc2626; font-size: 14px;"></p>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Событие</th><th>Получатель</th><th>Статус</th><th>Попытки</th><th>Ошибка</th><th>Действие</th></tr>
+      </thead>
+      <tbody id="logsBody"></tbody>
+    </table>
+  </section>
+</div>
+
+<script src="/static/components/app.js"></script>
+</body>
+</html>

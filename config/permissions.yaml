@@ -1,0 +1,9 @@
+# Роли и права. Права по ролям будут описаны на следующем этапе.
+platform_roles:
+  - platform_admin
+
+conference_roles:
+  conference_owner: []
+  secretary: []
+  program_committee: []
+  communications_manager: []

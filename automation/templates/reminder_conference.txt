@@ -1,0 +1,9 @@
+Subject: Конференция «$conference_name» скоро начнётся
+
+Здравствуйте, $full_name!
+
+Напоминаем, что конференция «$conference_name» начинается $conference_dates.
+Место: $conference_location
+
+Контакты организаторов:
+$contact_info

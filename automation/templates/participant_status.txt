@@ -1,0 +1,13 @@
+Subject: Статус участия изменён: $new_status
+
+Здравствуйте, $full_name!
+
+Ваш статус участия в конференции «$conference_name» изменён.
+Было: $old_status
+Стало: $new_status
+
+Даты: $conference_dates
+Место: $conference_location
+
+Контакты организаторов:
+$contact_info
